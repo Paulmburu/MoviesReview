@@ -15,7 +15,6 @@ class DatabaseModule {
         return Room.databaseBuilder(context.applicationContext,
             MoviesDatabase::class.java,
             "movies")
-            .fallbackToDestructiveMigration()
             .build()
     }
 

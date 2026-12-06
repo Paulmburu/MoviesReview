@@ -1,0 +1,4 @@
+<resources>
+    <item name="overview_compose_view" type="id" />
+    <item name="detail_compose_view" type="id" />
+</resources>

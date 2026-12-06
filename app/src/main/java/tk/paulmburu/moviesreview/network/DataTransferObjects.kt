@@ -1,6 +1,5 @@
 package tk.paulmburu.moviesreview.network
 
-import com.squareup.moshi.JsonClass
 import tk.paulmburu.moviesreview.database.PopularMovies
 import tk.paulmburu.moviesreview.database.UpcomingMovies
 import tk.paulmburu.moviesreview.domain.Movie
@@ -44,13 +43,11 @@ fun NetworkMovieContainer.asDatabaseUpcomingMoviesModel(): Array<UpcomingMovies>
  *   "results": []
  * }
  */
-@JsonClass(generateAdapter = true)
 data class NetworkMovieContainer(val  results : List<NetworkMovie>)
 
 /**
  * Movies represent a movie that can be displayed.
  */
-@JsonClass(generateAdapter = true)
 data class NetworkMovie(
     val title: String,
     val overview: String,
