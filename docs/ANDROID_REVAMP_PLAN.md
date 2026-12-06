@@ -2,6 +2,8 @@
 
 Updated: 2026-12-07. Mark a task complete only after its gate passes.
 
+Post-merge verification and the remaining open items are tracked in [ANDROID_REVAMP_FOLLOWUPS.md](ANDROID_REVAMP_FOLLOWUPS.md).
+
 ```mermaid
 flowchart LR
   Baseline --> Foundation --> Data --> Browse --> Detail --> Verify
