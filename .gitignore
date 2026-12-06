@@ -1,5 +1,7 @@
 *.iml
 .gradle
+.kotlin
+/.env
 /local.properties
 /.idea/caches
 /.idea/libraries

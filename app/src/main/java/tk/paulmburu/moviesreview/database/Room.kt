@@ -1,6 +1,5 @@
 package tk.paulmburu.moviesreview.database
 
-import android.content.Context
 import androidx.room.*
 
 @Dao
@@ -18,6 +17,12 @@ interface MovieDao {
     @Query("DELETE FROM popularmovies")
     fun deleteAllPopularMovies()
 
+    @Transaction
+    fun replacePopularMovies(movies: Array<PopularMovies>) {
+        deleteAllPopularMovies()
+        insertAllPopularMovies(*movies)
+    }
+
     // SQL @Query getUpcomingMovies() function that returns a List of DatabaseMovieResult
     @Query("select * from upcomingmovies")
     fun getUpcomingMovies(): List<UpcomingMovies>
@@ -30,30 +35,17 @@ interface MovieDao {
     @Query("DELETE FROM upcomingmovies")
     fun deleteAllUpcomingMovies()
 
+    @Transaction
+    fun replaceUpcomingMovies(movies: Array<UpcomingMovies>) {
+        deleteAllUpcomingMovies()
+        insertAllUpcomingMovies(*movies)
+    }
+
 
 }
 
 // An abstract MoviesDatabase class that extends RoomDatabase.
-@Database(entities = [PopularMovies::class, UpcomingMovies::class], version = 2)
+@Database(entities = [PopularMovies::class, UpcomingMovies::class], version = 2, exportSchema = false)
 abstract class MoviesDatabase : RoomDatabase() {
     abstract val movieDao: MovieDao
-}
-
-
-private lateinit var INSTANCE: MoviesDatabase
-
-// getDatabase() returns the MoviesDatabase INSTANCE
-fun getDatabase(context: Context): MoviesDatabase {
-    synchronized(MoviesDatabase::class.java) {
-        if (!::INSTANCE.isInitialized) {
-            INSTANCE = Room.databaseBuilder(context.applicationContext,
-                MoviesDatabase::class.java,
-                "movies")
-                .fallbackToDestructiveMigration()
-                .build()
-
-        }
-    }
-    return INSTANCE
-
 }

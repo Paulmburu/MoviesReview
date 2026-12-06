@@ -4,37 +4,22 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.lifecycle.ViewModelProviders
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.navigation.fragment.findNavController
 import dagger.android.support.DaggerFragment
-import tk.paulmburu.moviesreview.databinding.FragmentDetailBinding
-import tk.paulmburu.moviesreview.viewmodels.ViewModelProviderFactory
-import javax.inject.Inject
+import tk.paulmburu.moviesreview.R
+import tk.paulmburu.moviesreview.ui.theme.MoviesTheme
 
-class DetailFragment : DaggerFragment(){
-
-    @Inject
-    lateinit var providerFactory: ViewModelProviderFactory
-    lateinit var viewModel: DetailViewModel
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        @Suppress("UNUSED_VARIABLE")
-        val application = requireNotNull(activity).application
-        val binding = FragmentDetailBinding.inflate(inflater)
-        binding.lifecycleOwner = this
-        // Get the selectedProperty from the fragment arguments with DetailFragmentArgs
+class DetailFragment : DaggerFragment() {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val movie = DetailFragmentArgs.fromBundle(requireArguments()).selectedMovie
-
-        // Get the DetailViewModel from the DetailViewModelFactory and set it in the binding
-//        binding.viewModel =
-        viewModel = ViewModelProviders.of(
-            this, providerFactory).get(DetailViewModel::class.java)
-        viewModel.setSelectedMovie(movie)
-        binding.viewModel = viewModel
-        return binding.root
-
+        return ComposeView(requireContext()).apply {
+            id = R.id.detail_compose_view
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                MoviesTheme { DetailScreen(movie) { findNavController().navigateUp() } }
+            }
+        }
     }
 }

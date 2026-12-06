@@ -1,111 +1,70 @@
 package tk.paulmburu.moviesreview.ui.overview
 
-import androidx.lifecycle.*
-import kotlinx.coroutines.*
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tk.paulmburu.moviesreview.domain.Movie
 import tk.paulmburu.moviesreview.interactors.GetAvailablePopularMoviesUseCase
 import tk.paulmburu.moviesreview.interactors.GetAvailableUpcomingMoviesUseCase
-import tk.paulmburu.moviesreview.network.MovieResult
-import tk.paulmburu.moviesreview.utils.ResultState
+import tk.paulmburu.moviesreview.utils.Error
+import tk.paulmburu.moviesreview.utils.Success
 import javax.inject.Inject
 
-//MoviesApiStatus enum with the LOADING, ERROR, and DONE states
-enum class MoviesApiStatus { LOADING, ERROR, DONE }
-class OverviewViewModel
-    @Inject constructor(private val getAvailablePopularMoviesUseCase: GetAvailablePopularMoviesUseCase,
-     private val getAvailableUpcomingMoviesUseCase: GetAvailableUpcomingMoviesUseCase) : ViewModel(){
-    // The internal MutableLiveData String that stores the status of the most recent request
-    private val _status = MutableLiveData<MoviesApiStatus>()
+enum class MovieCategory { POPULAR, UPCOMING }
 
-    // The external immutable LiveData for the request status String
-    val status: LiveData<MoviesApiStatus>
-            get() = _status
+data class BrowseState(
+    val category: MovieCategory = MovieCategory.POPULAR,
+    val movies: List<Movie> = emptyList(),
+    val loading: Boolean = true,
+    val refreshing: Boolean = false,
+    val error: String? = null
+)
 
-    private val _overFlowMenuState = MutableLiveData<OverflowMenuState>()
-    val overFlowMenuState: LiveData<OverflowMenuState>
-        get() = _overFlowMenuState
+class OverviewViewModel @Inject constructor(
+    private val popular: GetAvailablePopularMoviesUseCase,
+    private val upcoming: GetAvailableUpcomingMoviesUseCase
+) : ViewModel() {
+    private val _state = MutableLiveData(BrowseState())
+    val state: LiveData<BrowseState> = _state
+    private var loadJob: Job? = null
 
-    fun setOverflowMenuState(state: OverflowMenuState){
-        _overFlowMenuState.postValue(state)
+    init { load() }
+
+    fun select(category: MovieCategory) {
+        if (_state.value?.category == category) return
+        _state.value = BrowseState(category = category)
+        load()
     }
 
-//    LiveData MoviesProperty property with an internal Mutable and an external LiveData
-    private val _movieResults = MutableLiveData<List<MovieResult>>()
+    fun refresh() = load(refresh = true)
 
-    val movieResults: LiveData<List<MovieResult>>
-        get() = _movieResults
+    fun retry() = load(refresh = true)
 
-//    Add a _navigateToSelectedProperty MutableLiveData externalized as LiveData
-    private val _navigateToSelectedMovie = MutableLiveData<Movie>()
-
-    val navigateToSelectedMovie: LiveData<Movie>
-        get() = _navigateToSelectedMovie
-
-//    Create a coroutine Job and a CoroutineScope using the Main Dispatcher
-    private var viewModelJob = Job()
-    private val coroutineScope = CoroutineScope(viewModelJob + Dispatchers.Main )
-
-//    private val database = getDatabase(application)
-//    private val moviesRepository = MoviesRepository(database)
-
-    init {
-        getAvailablePopularMovies()
-    }
-
-    private val _movies = MutableLiveData<ResultState<List<Movie>>>()
-
-    val movies: LiveData<ResultState<List<Movie>>>
-        get() = _movies
-
-    fun getAvailablePopularMovies(){
-//        _movies.value = Loading<List<Movie>>()
-        coroutineScope.launch(Dispatchers.IO) {
-            _movies.postValue(getAvailablePopularMoviesUseCase.invoke())
-            _overFlowMenuState.postValue(PopularMoviesState())
-        }
-    }
-
-    fun getAvailableUpcomingMovies(){
-//        _movies.value = Loading<List<Movie>>()
-        coroutineScope.launch(Dispatchers.IO) {
-            _movies.postValue(getAvailableUpcomingMoviesUseCase.invoke())
-            _overFlowMenuState.postValue(UpcomingMoviesState())
-        }
-    }
-
-    // Add displayMovieDetails and displayMovieDetailsComplete methods
-    fun displayMovieDetails(movie: Movie) {
-        _navigateToSelectedMovie.value = movie
-    }
-
-    fun displayMovieDetailsComplete() {
-        _navigateToSelectedMovie.value = null
-    }
-
-    fun onSwipe() {
-
-        when(overFlowMenuState.value){
-            is PopularMoviesState ->{
-                coroutineScope.launch(Dispatchers.IO) {
-                    _movies.postValue(getAvailablePopularMoviesUseCase.invoke())
+    private fun load(refresh: Boolean = false) {
+        loadJob?.cancel()
+        val current = _state.value ?: BrowseState()
+        _state.value = current.copy(
+            loading = current.movies.isEmpty(),
+            refreshing = refresh && current.movies.isNotEmpty(),
+            error = null
+        )
+        loadJob = viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                when (current.category) {
+                    MovieCategory.POPULAR -> popular.invoke(refresh)
+                    MovieCategory.UPCOMING -> upcoming.invoke(refresh)
                 }
             }
-            is UpcomingMoviesState -> {
-                coroutineScope.launch(Dispatchers.IO) {
-                    _movies.postValue(getAvailableUpcomingMoviesUseCase.invoke())
-                }
+            _state.value = when (result) {
+                is Success -> current.copy(movies = result.data, loading = false)
+                is Error -> current.copy(loading = false, error = result.e.message ?: "Could not load movies")
+                else -> current.copy(loading = false)
             }
         }
-
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        coroutineScope.cancel()
     }
 }
-
-sealed class OverflowMenuState
-data class PopularMoviesState(val title: String = "Popular Movies") : OverflowMenuState()
-data class UpcomingMoviesState(val title: String = "Upcoming Movies") : OverflowMenuState()
-

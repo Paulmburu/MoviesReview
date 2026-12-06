@@ -7,7 +7,7 @@ import javax.inject.Inject
 
 class GetAvailablePopularMoviesUseCase @Inject constructor(val moviesRepository: MoviesRepository) {
 
-    suspend fun invoke(): ResultState<List<Movie>> {
-        return moviesRepository.getAvailablePopularMovies()
+    suspend fun invoke(refresh: Boolean = false): ResultState<List<Movie>> {
+        return moviesRepository.getAvailablePopularMovies(refresh)
     }
 }

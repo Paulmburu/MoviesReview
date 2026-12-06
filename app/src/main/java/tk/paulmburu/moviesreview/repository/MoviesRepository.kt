@@ -16,33 +16,25 @@ class MoviesRepository @Inject constructor(
     private val database: MoviesDatabase
 ) {
 
-    suspend fun getAvailablePopularMovies(): ResultState<List<Movie>> {
+    suspend fun getAvailablePopularMovies(refresh: Boolean = false): ResultState<List<Movie>> {
         return executeNonBlocking {
-            if (database.movieDao.getPopularMovies().isNullOrEmpty()) {
+            val cached = database.movieDao.getPopularMovies()
+            if (refresh || cached.isEmpty()) {
                 val response = moviesApiService.getPopularMovies()
-                if (response.results.isEmpty())
-                    Success(emptyList())
-                else {
-                    val result = moviesApiService.getPopularMovies()
-                    database.movieDao.insertAllPopularMovies(*result.asDatabasePopularMoviesModel())
-                    Success(database.movieDao.getPopularMovies().asDomainMovieModel())
-                }
-            } else Success(database.movieDao.getPopularMovies().asDomainMovieModel())
+                database.movieDao.replacePopularMovies(response.asDatabasePopularMoviesModel())
+            }
+            Success(database.movieDao.getPopularMovies().asDomainMovieModel())
         }
     }
 
-    suspend fun getAvailableUpcomingMovies(): ResultState<List<Movie>> {
+    suspend fun getAvailableUpcomingMovies(refresh: Boolean = false): ResultState<List<Movie>> {
         return executeNonBlocking {
-            if (database.movieDao.getUpcomingMovies().isNullOrEmpty()) {
+            val cached = database.movieDao.getUpcomingMovies()
+            if (refresh || cached.isEmpty()) {
                 val response = moviesApiService.getUpcomingMovies()
-                if (response.results.isEmpty())
-                    Success(emptyList())
-                else {
-                    val result = moviesApiService.getUpcomingMovies()
-                    database.movieDao.insertAllUpcomingMovies(*result.asDatabaseUpcomingMoviesModel())
-                    Success(database.movieDao.getUpcomingMovies().asDomainMovieModel())
-                }
-            } else Success(database.movieDao.getUpcomingMovies().asDomainMovieModel())
+                database.movieDao.replaceUpcomingMovies(response.asDatabaseUpcomingMoviesModel())
+            }
+            Success(database.movieDao.getUpcomingMovies().asDomainMovieModel())
         }
     }
 

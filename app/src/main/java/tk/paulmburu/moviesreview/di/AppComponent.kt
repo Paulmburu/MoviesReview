@@ -8,6 +8,7 @@ import javax.inject.Singleton
 import dagger.android.AndroidInjector
 import dagger.android.support.AndroidSupportInjectionModule
 import tk.paulmburu.moviesreview.MovieApplication
+import tk.paulmburu.moviesreview.work.RefreshDataWorker
 
 @Singleton
 @Component(
@@ -21,6 +22,7 @@ import tk.paulmburu.moviesreview.MovieApplication
     ]
 )
 interface AppComponent : AndroidInjector<MovieApplication>  {
+    fun inject(worker: RefreshDataWorker)
     @Component.Builder
     interface Builder{
         @BindsInstance
