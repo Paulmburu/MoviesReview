@@ -11,6 +11,7 @@ data class Movie(
     val release_date: String,
     val vote_average: String,
     val poster_path: String?,
-    val original_language: String
+    val original_language: String,
+    val tmdb_id: Int? = null
 ) : Parcelable
 

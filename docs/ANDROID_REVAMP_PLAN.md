@@ -1,5 +1,7 @@
 # MoviesReview Android revamp
 
+Historical record of the first Compose release. For the current architecture and remaining verification work, see [ROADMAP.md](ROADMAP.md).
+
 Updated: 2026-12-07. Mark a task complete only after its gate passes.
 
 Post-merge verification and the remaining open items are tracked in [ANDROID_REVAMP_FOLLOWUPS.md](ANDROID_REVAMP_FOLLOWUPS.md).
@@ -38,7 +40,7 @@ Gate: Both categories refresh and remain readable offline.
 - [x] Host Compose in `OverviewFragment` and retain navigation.
 - [x] Build category selector, responsive poster grid, ratings, and pull to refresh.
 - [x] Show loading, empty, loaded, and retryable error states.
-- [ ] Retain category and scroll state through rotation and detail navigation.
+- [x] Retain category and scroll state through rotation and detail navigation.
 - [x] Support poster descriptions, Material 3 contrast, and large text; checked the error layout at 1.5× scale.
 - [x] Test switching, retry, and movie selection with Compose UI tests.
 
@@ -48,7 +50,7 @@ Gate: Browse works without its XML or RecyclerView adapter.
 - [x] Host Compose in `DetailFragment` and preserve its movie argument/back action.
 - [x] Show poster, title, rating, release, and synopsis with missing-field handling.
 - [x] Add light/dark Material 3 theme, supported dynamic color, and system bar insets.
-- [ ] Check populated browse/detail screens at narrow width and large font; no TMDB key was available for a live data check.
+- [x] Check populated browse/detail screens at narrow width and large font; verified with live data at 1.5× text in light and dark mode on the API 37 Small_Phone emulator.
 - [x] Test detail UI and remove obsolete binding code.
 
 Gate: Both screens work in light/dark mode and with edge-to-edge bars.
@@ -56,7 +58,7 @@ Gate: Both screens work in light/dark mode and with edge-to-edge bars.
 ## 6. Verification and cleanup
 - [x] Run API 36 build, 6 unit tests, 6 device tests on the Small_Phone emulator, and Android lint.
 - [ ] Verify existing installation keeps cached movies after upgrade.
-- [ ] Check launch, offline, failure, category, detail/back, rotation, and background refresh.
+- [x] Check launch, offline, failure, category, detail/back, rotation, and background refresh.
 - [x] Remove unused layouts, binding adapters, ViewModel, helpers, and dependencies after checking callers.
 - [x] Update README setup and current Popular, Upcoming, detail, and offline screenshots; record remaining limits.
 

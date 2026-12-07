@@ -2,6 +2,7 @@ package tk.paulmburu.moviesreview.network
 
 
 import retrofit2.http.GET
+import retrofit2.http.Query
 import tk.paulmburu.moviesreview.BuildConfig
 
 //Implement the MoviesApiService interface with @GET getProperties returning a String
@@ -11,5 +12,25 @@ interface MoviesApiService {
 
     @GET("movie/upcoming?api_key=${BuildConfig.MOVIESREVIEW_API_KEY}")
     suspend fun getUpcomingMovies(): NetworkMovieContainer
+
+    @GET("search/movie")
+    suspend fun searchMovies(
+        @Query("query") query: String,
+        @Query("year") year: Int?,
+        @Query("page") page: Int,
+        @Query("api_key") apiKey: String = BuildConfig.MOVIESREVIEW_API_KEY
+    ): NetworkMovieContainer
+
+    @GET("discover/movie")
+    suspend fun discoverMovies(
+        @Query("with_genres") genre: Int?,
+        @Query("primary_release_year") year: Int?,
+        @Query("vote_average.gte") rating: Int?,
+        @Query("page") page: Int,
+        @Query("api_key") apiKey: String = BuildConfig.MOVIESREVIEW_API_KEY
+    ): NetworkMovieContainer
+
+    @GET("genre/movie/list")
+    suspend fun getGenres(@Query("api_key") apiKey: String = BuildConfig.MOVIESREVIEW_API_KEY): GenreResponse
 
 }

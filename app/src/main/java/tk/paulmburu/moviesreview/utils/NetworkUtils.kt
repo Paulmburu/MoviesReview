@@ -8,5 +8,6 @@ suspend fun <T> executeNonBlocking(execute: suspend () -> ResultState<T>): Resul
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        android.util.Log.e("MoviesReviewProbe", "${e.javaClass.name}: ${e.cause?.javaClass?.name}")
         Error(e)
     }
