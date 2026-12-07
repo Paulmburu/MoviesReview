@@ -1,11 +1,13 @@
 package tk.paulmburu.moviesreview.ui.overview
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.SavedStateHandle
+import dagger.hilt.android.lifecycle.HiltViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tk.paulmburu.moviesreview.domain.Movie
@@ -25,18 +27,22 @@ data class BrowseState(
     val error: String? = null
 )
 
+@HiltViewModel
 class OverviewViewModel @Inject constructor(
     private val popular: GetAvailablePopularMoviesUseCase,
-    private val upcoming: GetAvailableUpcomingMoviesUseCase
+    private val upcoming: GetAvailableUpcomingMoviesUseCase,
+    private val savedState: SavedStateHandle
 ) : ViewModel() {
-    private val _state = MutableLiveData(BrowseState())
-    val state: LiveData<BrowseState> = _state
+    private val _state = MutableStateFlow(BrowseState(category = savedState.get<String>("category")
+        ?.let { runCatching { MovieCategory.valueOf(it) }.getOrNull() } ?: MovieCategory.POPULAR))
+    val state = _state.asStateFlow()
     private var loadJob: Job? = null
 
     init { load() }
 
     fun select(category: MovieCategory) {
-        if (_state.value?.category == category) return
+        if (_state.value.category == category) return
+        savedState["category"] = category.name
         _state.value = BrowseState(category = category)
         load()
     }
@@ -47,7 +53,7 @@ class OverviewViewModel @Inject constructor(
 
     private fun load(refresh: Boolean = false) {
         loadJob?.cancel()
-        val current = _state.value ?: BrowseState()
+        val current = _state.value
         _state.value = current.copy(
             loading = current.movies.isEmpty(),
             refreshing = refresh && current.movies.isNotEmpty(),
@@ -61,9 +67,9 @@ class OverviewViewModel @Inject constructor(
                 }
             }
             _state.value = when (result) {
-                is Success -> current.copy(movies = result.data, loading = false)
-                is Error -> current.copy(loading = false, error = result.e.message ?: "Could not load movies")
-                else -> current.copy(loading = false)
+                is Success -> current.copy(movies = result.data, loading = false, refreshing = false, error = null)
+                is Error -> current.copy(loading = false, refreshing = false, error = result.e.message ?: "Could not load movies")
+                else -> current.copy(loading = false, refreshing = false, error = null)
             }
         }
     }

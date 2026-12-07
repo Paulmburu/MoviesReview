@@ -5,19 +5,14 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import dagger.android.AndroidInjector
-import dagger.android.support.DaggerApplication
+import android.app.Application
+import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
-import tk.paulmburu.moviesreview.di.DaggerAppComponent
 import tk.paulmburu.moviesreview.work.RefreshDataWorker
 import java.util.concurrent.TimeUnit
 
-class MovieApplication : DaggerApplication() {
-    private val component by lazy { DaggerAppComponent.builder().application(this).build() }
-
-    fun inject(worker: RefreshDataWorker) = component.inject(worker)
-
-    override fun applicationInjector(): AndroidInjector<out DaggerApplication> = component
+@HiltAndroidApp
+class MovieApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()

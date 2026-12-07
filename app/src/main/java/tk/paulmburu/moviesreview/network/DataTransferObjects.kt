@@ -19,7 +19,8 @@ fun NetworkMovieContainer.asDatabasePopularMoviesModel(): Array<PopularMovies> {
             release_date = it.release_date,
             vote_average = it.vote_average,
             poster_path = it.poster_path,
-            original_language = it.original_language)
+            original_language = it.original_language,
+            tmdb_id = it.id)
     }.toTypedArray()
 }
 
@@ -31,7 +32,8 @@ fun NetworkMovieContainer.asDatabaseUpcomingMoviesModel(): Array<UpcomingMovies>
             release_date = it.release_date,
             vote_average = it.vote_average,
             poster_path = it.poster_path,
-            original_language = it.original_language)
+            original_language = it.original_language,
+            tmdb_id = it.id)
     }.toTypedArray()
 }
 /**
@@ -43,7 +45,11 @@ fun NetworkMovieContainer.asDatabaseUpcomingMoviesModel(): Array<UpcomingMovies>
  *   "results": []
  * }
  */
-data class NetworkMovieContainer(val  results : List<NetworkMovie>)
+data class NetworkMovieContainer(val results: List<NetworkMovie>, val total_pages: Int = 1)
+
+data class GenreResponse(val genres: List<MovieGenre>)
+
+data class MovieGenre(val id: Int, val name: String)
 
 /**
  * Movies represent a movie that can be displayed.
@@ -54,7 +60,9 @@ data class NetworkMovie(
     val release_date: String,
     val vote_average: String,
     val poster_path: String?,
-    val original_language: String)
+    val original_language: String,
+    val id: Int? = null,
+    val genre_ids: List<Int> = emptyList())
 
 /**
  * Convert Network results to database objects
@@ -67,7 +75,8 @@ fun NetworkMovieContainer.asDomainModel(): List<Movie> {
             release_date = it.release_date,
             vote_average = it.vote_average,
             poster_path = it.poster_path,
-            original_language = it.original_language
+            original_language = it.original_language,
+            tmdb_id = it.id
         )
     }
 }

@@ -11,6 +11,7 @@ sealed class DatabaseMovieEntities(){
     abstract val vote_average: String
     abstract val poster_path: String?
     abstract val original_language: String
+    abstract val tmdb_id: Int?
 }
 
 @Entity
@@ -21,7 +22,8 @@ data class PopularMovies constructor(
     override val release_date: String,
     override val vote_average: String,
     override val poster_path: String?,
-    override val original_language: String
+    override val original_language: String,
+    override val tmdb_id: Int? = null
 ) : DatabaseMovieEntities()
 
 @Entity
@@ -32,7 +34,8 @@ data class UpcomingMovies constructor(
     override val release_date: String,
     override val vote_average: String,
     override val poster_path: String?,
-    override val original_language: String
+    override val original_language: String,
+    override val tmdb_id: Int? = null
 ) : DatabaseMovieEntities()
 
 
@@ -44,7 +47,8 @@ fun List<DatabaseMovieEntities>.asDomainMovieModel(): List<Movie> {
             release_date = it.release_date,
             vote_average = it.vote_average,
             poster_path = it.poster_path,
-            original_language = it.original_language
+            original_language = it.original_language,
+            tmdb_id = it.tmdb_id
         )
     }
 }
