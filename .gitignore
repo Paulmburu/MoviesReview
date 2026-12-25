@@ -15,3 +15,6 @@
 .externalNativeBuild
 .cxx
 /secrets.properties
+# Built apps contain the TMDB key.
+*.apk
+*.aab
