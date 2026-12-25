@@ -65,7 +65,7 @@ class ScreensTest {
         var opened: Movie? = null
         var list = MovieList.POPULAR
         showBrowse(PagingData.from(listOf(movie)), { list = it }, { opened = it })
-        compose.onNodeWithText("Upcoming").performClick()
+        compose.onNodeWithText("Upcoming").performScrollTo().performClick()
         assertEquals(MovieList.UPCOMING, list)
         compose.onNodeWithTag("movie_7").performClick()
         assertEquals(movie, opened)
