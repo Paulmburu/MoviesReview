@@ -38,7 +38,7 @@ An open-source Android app for finding films and keeping a watchlist. It is buil
 
 ## Quick start
 
-You need JDK 17 or newer, the Android SDK with platform 37.1, and a free [TMDB API key](https://www.themoviedb.org/settings/api) (the v3 key, not the read access token). An Android Studio version that supports Android Gradle Plugin 9.5 includes the first two or offers to install them.
+You need JDK 21 or newer, the Android SDK with platform 37.1, and a free [TMDB API key](https://www.themoviedb.org/settings/api) (the v3 key, not the read access token). An Android Studio version that supports Android Gradle Plugin 9.5 includes the first two or offers to install them.
 
 1. Clone the repository.
 2. Create a file named `.env` in its root. Git ignores it.

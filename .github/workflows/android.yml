@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: android-actions/setup-android@v4
       - run: sdkmanager 'platforms;android-37.1'
       - uses: gradle/actions/setup-gradle@v6
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: android-actions/setup-android@v4
       - run: sdkmanager 'platforms;android-37.1'
       - uses: gradle/actions/setup-gradle@v6
