@@ -1,4 +1,137 @@
 <resources>
     <string name="app_name">Movies Review</string>
+
+    <!-- Navigation -->
+    <string name="browse">Browse</string>
+    <string name="search">Search</string>
+    <string name="watchlist">Watchlist</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="choose_film">Choose a film</string>
+    <string name="choose_film_body">Its details open here.</string>
+
+    <!-- Browse -->
+    <string name="search_hint">Search films and people</string>
+    <string name="trending">Trending</string>
+    <string name="trending_today">Today</string>
+    <string name="trending_week">This week</string>
+    <string name="films">Films</string>
+    <string name="popular">Popular</string>
+    <string name="in_cinemas">In cinemas</string>
+    <string name="top_rated">Top rated</string>
+    <string name="upcoming">Upcoming</string>
+    <string name="saved_copy">%1$s Showing films saved %2$s.</string>
+    <string name="rated">Rated %1$s out of 10</string>
+
+    <!-- Film -->
+    <string name="watch_trailer">Watch trailer</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="watched">Watched</string>
+    <string name="share">Share</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="minutes">%1$d min</string>
+    <string name="score_loved">Widely loved</string>
+    <string name="score_liked">Well liked</string>
+    <string name="score_mixed">Mixed to good</string>
+    <string name="score_poor">Poorly received</string>
+    <string name="not_rated">Not rated yet</string>
+    <plurals name="votes">
+        <item quantity="one">%1$s vote on TMDB</item>
+        <item quantity="other">%1$s votes on TMDB</item>
+    </plurals>
+    <string name="cast">Cast</string>
+    <string name="crew">Crew</string>
+    <string name="where_to_watch">Where to watch in %1$s</string>
+    <string name="no_providers">No streaming, rental or purchase options are listed for this country.</string>
+    <string name="offer_stream">Stream</string>
+    <string name="offer_free">Free</string>
+    <string name="offer_ads">With ads</string>
+    <string name="offer_rent">Rent</string>
+    <string name="offer_buy">Buy</string>
+    <string name="justwatch">Availability from JustWatch</string>
+    <string name="reviews">Reviews</string>
+    <string name="review_more">Read more</string>
+    <string name="review_less">Show less</string>
+    <string name="review_open">Open on TMDB</string>
+    <string name="more_like_this">More like this</string>
+    <string name="part_of">Part of</string>
+    <string name="no_overview">No description in your language yet.</string>
+    <string name="open_tmdb">TMDB page</string>
+    <string name="open_imdb">IMDb page</string>
+
+    <!-- Person and collection -->
+    <string name="known_for">Known for</string>
+    <string name="no_biography">No biography in your language yet.</string>
+    <string name="born">Born %1$s</string>
+    <string name="born_died">%1$s to %2$s</string>
+    <string name="films_in_collection">Films in this collection</string>
+
+    <!-- Search -->
+    <string name="search_field">Film or person</string>
+    <string name="clear">Clear</string>
+    <string name="filters">Filters</string>
+    <string name="filters_count">Filters (%1$d)</string>
+    <string name="nothing_found">Nothing found</string>
+    <string name="nothing_found_body">Check the spelling, or use fewer filters.</string>
+    <string name="clear_search">Clear search</string>
+    <string name="filter_text_note">Sorting, length, language and streaming service work when the search box is empty.</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_popular">Most popular</string>
+    <string name="sort_rating">Highest rated</string>
+    <string name="sort_newest">Newest</string>
+    <string name="genre">Genre</string>
+    <string name="year">Release year</string>
+    <string name="year_error">Enter a year such as 1999</string>
+    <string name="lowest_rating">Lowest rating: %1$s</string>
+    <string name="any">Any</string>
+    <string name="length">Length</string>
+    <string name="up_to_minutes">Up to %1$d min</string>
+    <string name="language">Original language</string>
+    <string name="service">Streaming service</string>
+    <string name="reset">Reset</string>
+    <string name="show_films">Show films</string>
+
+    <!-- Watchlist -->
+    <string name="to_watch">To watch</string>
+    <string name="mark_watched">Mark %1$s as watched</string>
+    <string name="mark_unwatched">Move %1$s back to films to watch</string>
+    <string name="remove">Remove %1$s</string>
+    <string name="removed">Removed %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="no_saved">No saved films</string>
+    <string name="no_saved_body">Save a film and it stays here, even offline.</string>
+    <string name="no_watched">Nothing watched yet</string>
+    <string name="no_watched_body">Tick a saved film once you have seen it.</string>
+    <string name="all_watched">You have watched every saved film</string>
+    <string name="browse_films">Browse films</string>
+
+    <!-- Settings -->
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="wallpaper_colors">Wallpaper colours</string>
+    <string name="wallpaper_colors_body">Film pages keep the colours of their poster.</string>
+    <string name="country">Country</string>
+    <string name="country_body">Used for cinema listings, age ratings and where to watch.</string>
+    <string name="close">Close</string>
+    <string name="country_search">Find a country</string>
+    <string name="about">About</string>
+    <string name="version">Version %1$s</string>
+    <string name="source_code">Source code</string>
+    <string name="tmdb_logo">TMDB logo</string>
     <string name="tmdb_notice">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</string>
+    <string name="justwatch_notice">Where to watch data comes from JustWatch.</string>
+
+    <!-- Errors -->
+    <string name="could_not_load">Could not load this page</string>
+    <string name="retry">Try again</string>
+    <string name="error_offline">You’re offline.</string>
+    <string name="error_timeout">TMDB took too long to answer.</string>
+    <string name="error_key">TMDB did not accept this app’s API key.</string>
+    <string name="error_not_found">TMDB no longer has this page.</string>
+    <string name="error_too_many">Too many requests. Wait a few seconds.</string>
+    <string name="error_server">TMDB sent an answer this app could not use.</string>
+    <string name="no_browser">No app on this device can open links.</string>
 </resources>

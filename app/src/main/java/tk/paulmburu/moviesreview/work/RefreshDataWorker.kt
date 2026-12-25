@@ -7,23 +7,39 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import tk.paulmburu.moviesreview.repository.MoviesRepository
-import tk.paulmburu.moviesreview.utils.Error
+import kotlinx.coroutines.flow.first
+import retrofit2.HttpException
+import timber.log.Timber
+import tk.paulmburu.moviesreview.data.MoviesRepository
+import java.io.IOException
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
-interface RefreshDependencies { fun repository(): MoviesRepository }
+interface RefreshDependencies {
+    fun repository(): MoviesRepository
+}
 
-class RefreshDataWorker(appContext: Context, params: WorkerParameters) :
-    CoroutineWorker(appContext, params) {
-
-    companion object { const val WORK_NAME = "RefreshDataWorker" }
+class RefreshDataWorker(appContext: Context, params: WorkerParameters) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
         val repository = EntryPointAccessors.fromApplication(applicationContext, RefreshDependencies::class.java).repository()
-        val popular = repository.getAvailablePopularMovies(refresh = true)
-        val upcoming = repository.getAvailableUpcomingMovies(refresh = true)
-        val watchlist = repository.refreshWatchlist()
-        return if (popular is Error || upcoming is Error || watchlist is Error) Result.retry() else Result.success()
+        return try {
+            repository.refreshAll(repository.watchlist.first().mapNotNull { it.tmdbId })
+            Result.success()
+        } catch (e: IOException) {
+            retry(e)
+        } catch (e: HttpException) {
+            retry(e)
+        }
+    }
+
+    private fun retry(e: Exception): Result {
+        // Class name only: messages can carry the request URL, which holds the API key.
+        Timber.w("Refresh failed: ${e.javaClass.name}")
+        return Result.retry()
+    }
+
+    companion object {
+        const val WORK_NAME = "RefreshDataWorker"
     }
 }

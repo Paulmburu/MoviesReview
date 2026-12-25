@@ -1,92 +1,74 @@
 package tk.paulmburu.moviesreview.ui.search
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import tk.paulmburu.moviesreview.database.watchlistKey
-import tk.paulmburu.moviesreview.domain.Movie
-import tk.paulmburu.moviesreview.network.MovieGenre
-import tk.paulmburu.moviesreview.repository.MoviesRepository
-import tk.paulmburu.moviesreview.utils.Error
-import tk.paulmburu.moviesreview.utils.Success
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.serialization.json.Json
+import tk.paulmburu.moviesreview.data.MoviesRepository
+import tk.paulmburu.moviesreview.model.Filters
+import tk.paulmburu.moviesreview.model.Genre
+import tk.paulmburu.moviesreview.model.SearchHit
+import tk.paulmburu.moviesreview.model.WatchProvider
+import tk.paulmburu.moviesreview.ui.Search
+import tk.paulmburu.moviesreview.ui.common.Refresher
 import javax.inject.Inject
 
-data class SearchState(
-    val query: String = "",
-    val genre: MovieGenre? = null,
-    val genres: List<MovieGenre> = emptyList(),
-    val year: String = "",
-    val rating: Int? = null,
-    val movies: List<Movie> = emptyList(),
-    val page: Int = 0,
-    val totalPages: Int = 1,
-    val loading: Boolean = false,
-    val error: String? = null
-)
-
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
-class SearchViewModel @Inject constructor(private val repository: MoviesRepository) : ViewModel() {
-    private val _state = MutableStateFlow(SearchState())
-    val state = _state.asStateFlow()
-    private var searchJob: Job? = null
+class SearchViewModel @Inject constructor(
+    private val state: SavedStateHandle,
+    repository: MoviesRepository,
+) : ViewModel() {
+    private val route: Search = state.toRoute()
 
-    init {
-        viewModelScope.launch {
-            val genres = repository.genres()
-            if (genres is Success) _state.value = _state.value.copy(genres = genres.data)
-        }
-        search()
+    // Compose state rather than a flow: a text field needs its new value in the same frame.
+    var query by mutableStateOf(state["text"] ?: route.query)
+        private set
+
+    val filters: StateFlow<Filters> = state.getStateFlow<String?>("filters", null).map { decode(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, decode(state["filters"]))
+
+    val results: Flow<PagingData<SearchHit>> = combine(
+        snapshotFlow { query.trim() }.debounce { if (it.isEmpty()) 0 else 350 }.distinctUntilChanged(),
+        filters,
+        ::Pair,
+    ).flatMapLatest { (text, filters) -> repository.search(text, filters) }.cachedIn(viewModelScope)
+
+    val genres: StateFlow<List<Genre>> = repository.genres().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val providers: StateFlow<List<WatchProvider>> =
+        repository.providers().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // Without these the sheet simply has no genre or service choices; the results report the failure.
+    private val options = Refresher(viewModelScope) { repository.refreshFilterOptions() }
+
+    fun search(text: String) {
+        query = text
+        state["text"] = text
     }
 
-    fun query(value: String) = update { it.copy(query = value) }
-    fun genre(value: MovieGenre?) = update { it.copy(genre = value) }
-    fun year(value: String) = update { it.copy(year = value.filter(Char::isDigit).take(4)) }
-    fun rating(value: Int?) = update { it.copy(rating = value) }
-    fun clear() = update { it.copy(genre = null, year = "", rating = null) }
-    fun retry() = if (_state.value.page > 0) loadMore() else search()
+    fun setFilters(filters: Filters) { state["filters"] = Json.encodeToString(filters) }
 
-    private fun update(change: (SearchState) -> SearchState) {
-        _state.value = change(_state.value)
-        search()
-    }
+    fun loadOptions() = options.start()
 
-    private fun search() {
-        searchJob?.cancel()
-        _state.value = _state.value.copy(movies = emptyList(), page = 0, loading = true, error = null)
-        searchJob = viewModelScope.launch {
-            delay(350)
-            load(1)
-        }
-    }
-
-    fun loadMore() {
-        val current = _state.value
-        if (current.loading || current.page >= current.totalPages) return
-        searchJob = viewModelScope.launch { load(current.page + 1) }
-    }
-
-    private suspend fun load(page: Int) {
-        val current = _state.value
-        if (current.year.isNotEmpty() && current.year.length != 4) {
-            _state.value = current.copy(loading = false, error = "Enter a 4-digit year")
-            return
-        }
-        _state.value = current.copy(loading = true, error = null)
-        when (val result = repository.search(current.query.trim(), current.genre?.id, current.year.toIntOrNull(), current.rating, page)) {
-            is Success -> _state.value = _state.value.copy(
-                // TMDB repeats films across pages, and duplicate list keys crash the screen.
-                movies = (current.movies + result.data.movies).distinctBy { it.watchlistKey() },
-                page = page,
-                totalPages = result.data.totalPages,
-                loading = false
-            )
-            is Error -> _state.value = _state.value.copy(loading = false, error = result.e.message ?: "Could not find movies")
-            else -> _state.value = _state.value.copy(loading = false)
-        }
-    }
+    private fun decode(saved: String?): Filters =
+        saved?.let { Json.decodeFromString(it) } ?: Filters(genreIds = setOfNotNull(route.genreId))
 }
