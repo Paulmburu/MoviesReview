@@ -1,5 +1,6 @@
 package tk.paulmburu.moviesreview.data
 
+import androidx.core.text.HtmlCompat
 import tk.paulmburu.moviesreview.database.MovieEntity
 import tk.paulmburu.moviesreview.database.SavedMovieEntity
 import tk.paulmburu.moviesreview.model.CollectionDetail
@@ -77,7 +78,7 @@ fun MovieDetailDto.toDetail(region: String) = MovieDetail(
         .groupBy { it.id }.values
         .map { jobs -> PersonSummary(jobs[0].id, jobs[0].name, jobs.joinToString { it.job }, jobs[0].profilePath) },
     trailerUrl = trailerKey()?.let { "https://www.youtube.com/watch?v=$it" },
-    reviews = reviews.results.map { Review(it.id, it.author, it.content.withoutEmphasis(), it.authorDetails.rating, it.url) },
+    reviews = reviews.results.map { Review(it.id, it.author, it.content.toPlainText(), it.authorDetails.rating, it.url) },
     providers = watchProviders.results[region]?.toProviders().orEmpty(),
     providersLink = watchProviders.results[region]?.link,
     recommendations = recommendations.results.distinctBy { it.id }.map { it.toMovie() },
@@ -85,8 +86,13 @@ fun MovieDetailDto.toDetail(region: String) = MovieDetail(
     imdbUrl = externalIds.imdbId?.takeIf { it.isNotBlank() }?.let { "https://www.imdb.com/title/$it/" },
 )
 
-/** Reviews use Markdown; the asterisks and underscores around emphasised words read as noise in plain text. */
-internal fun String.withoutEmphasis() = replace(EMPHASIS, "$2").trim()
+/** Reviews mix Markdown and HTML; tags, and the asterisks and underscores around emphasised words, read as noise in plain text. */
+private fun String.toPlainText() =
+    // The parser drops line breaks, and any "<" that does not start a tag, along with the text after it.
+    HtmlCompat.fromHtml(replace(NOT_A_TAG, "&lt;").replace("\n", "<br>"), HtmlCompat.FROM_HTML_MODE_COMPACT)
+        .toString().replace(EMPHASIS, "$2").trim()
+
+private val NOT_A_TAG = Regex("""<(?!/?[a-zA-Z]+\d?(\s[^<>]*)?/?>)""")
 
 private val EMPHASIS = Regex("""(?<!\w)(\*{1,3}|_{1,3})(\S(?:.*?\S)?)\1(?!\w)""")
 

@@ -27,9 +27,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -163,7 +164,10 @@ private fun SavedRow(
     film: SavedMovie, onOpen: (SavedMovie, String) -> Unit, onState: (SavedMovie, WatchState) -> Unit,
     onRemove: (SavedMovie) -> Unit, modifier: Modifier,
 ) {
-    val swipe = rememberSwipeToDismissBoxState()
+    // Not rememberSwipeToDismissBoxState: it saves "swiped away" under the film's key, so a film brought back by Undo
+    // would dismiss itself again.
+    val threshold = SwipeToDismissBoxDefaults.positionalThreshold
+    val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
     val shape = RoundedCornerShape(24.dp)
     SwipeToDismissBox(
         state = swipe,

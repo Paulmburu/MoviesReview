@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -15,6 +16,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import androidx.paging.PagingData
@@ -51,11 +54,13 @@ class ScreensTest {
 
     private fun show(content: @Composable () -> Unit) = compose.setContent { MoviesTheme(content = content) }
 
-    private fun showBrowse(films: PagingData<Movie>, onSelect: (MovieList) -> Unit = {}, onOpen: (Movie) -> Unit = {}) {
+    private fun showBrowse(
+        films: PagingData<Movie>, trending: List<Movie> = emptyList(), onSelect: (MovieList) -> Unit = {}, onOpen: (Movie) -> Unit = {},
+    ) {
         val flow = MutableStateFlow(films)
         show {
             BrowseContent(
-                flow.collectAsLazyPagingItems(), MovieList.POPULAR, emptyList(), MovieList.TRENDING_WEEK, null,
+                flow.collectAsLazyPagingItems(), MovieList.POPULAR, trending, MovieList.TRENDING_WEEK, null,
                 PaddingValues(), onSelect, {}, {}, { film, _ -> onOpen(film) }, {},
             )
         }
@@ -64,11 +69,18 @@ class ScreensTest {
     @Test fun browseOpensFilmsAndSwitchesLists() {
         var opened: Movie? = null
         var list = MovieList.POPULAR
-        showBrowse(PagingData.from(listOf(movie)), { list = it }, { opened = it })
+        showBrowse(PagingData.from(listOf(movie)), onSelect = { list = it }, onOpen = { opened = it })
         compose.onNodeWithText("Upcoming").performScrollTo().performClick()
         assertEquals(MovieList.UPCOMING, list)
         compose.onNodeWithTag("movie_7").performClick()
         assertEquals(movie, opened)
+    }
+
+    /** The side cards of the carousel hide their titles, but a screen reader still needs them. */
+    @Test fun everyTrendingCardHasAName() {
+        val titles = listOf("Paper Kites", "Night Ferry", "Salt")
+        showBrowse(PagingData.from(listOf(movie)), titles.mapIndexed { i, title -> movie.copy(id = i, title = title) })
+        titles.take(2).forEach { compose.onNodeWithContentDescription(it).assertIsDisplayed().assertHasClickAction() }
     }
 
     @Test fun browseOffersRetryWhenNothingLoads() {
@@ -138,6 +150,21 @@ class ScreensTest {
         compose.waitUntil { films.isEmpty() }
         compose.onNodeWithText("Undo").performClick()
         compose.waitUntil { films == listOf(saved) }
+    }
+
+    @Test fun watchlistSwipeCanBeUndone() {
+        var films by mutableStateOf(listOf(saved))
+        var removed = 0
+        show {
+            WatchlistContent(films, PaddingValues(), { _, _ -> }, {}, { _, _ -> }, { removed++; films = films - it }, { films = films + it })
+        }
+        compose.onNodeWithTag("saved_tmdb:7").performTouchInput { swipeLeft() }
+        compose.waitUntil { films.isEmpty() }
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil { films == listOf(saved) }
+        compose.waitForIdle()
+        assertEquals(1, removed)
+        compose.onNodeWithText("Lighthouse").assertIsDisplayed()
     }
 
     @Test fun settingsChangeThemeAndShowTheTmdbNotice() {
