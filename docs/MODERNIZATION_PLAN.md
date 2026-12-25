@@ -34,7 +34,7 @@ Phases 2 to 6 were carried out on 2026-12-25. Open boxes below are what is left.
 Repository cleanup:
 
 - [ ] Remove the committed 2020 binaries (`app/debug/`, `app/release/`), `licenses/`, and machine-specific `.idea/` files. Do this after T6 no longer needs the old APK, or keep a private copy.
-- [ ] Remove Fastlane and the Gemfiles. The `beta` lane targets the discontinued Crashlytics Beta, `Appfile` has a personal path, and two Dependabot PRs (#12, #14) exist only because of them. Keep `fastlane/metadata/` if F-Droid is a goal.
+- [x] Remove Fastlane and the Gemfiles. The `beta` lane targets the discontinued Crashlytics Beta, `Appfile` has a personal path, and two Dependabot PRs (#12, #14) exist only because of them. Keep `fastlane/metadata/` if F-Droid is a goal.
 - [ ] Send the TMDB credential from one OkHttp interceptor as a Bearer read token instead of repeating it in URLs.
 
 **Gate:** each bug has a test that failed before its fix; build, unit, lint and device suites pass.
