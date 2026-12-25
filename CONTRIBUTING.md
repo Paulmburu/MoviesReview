@@ -4,7 +4,7 @@ Bug reports, ideas and pull requests are welcome. For a larger change, open an i
 
 ## Setup
 
-Follow the [quick start](README.md#quick-start). You need your own TMDB key to run the app, but not to build it or run the tests.
+Follow the [getting started steps](README.md#getting-started). You need your own TMDB key to run the app, but not to build it or run the tests.
 
 | Flavor | For | Contains |
 | --- | --- | --- |
