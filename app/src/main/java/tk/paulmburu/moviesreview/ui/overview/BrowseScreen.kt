@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Search
@@ -63,11 +64,12 @@ fun BrowseScreen(
     onMovieClick: (Movie) -> Unit,
     modifier: Modifier = Modifier,
     onSearch: () -> Unit = {},
-    onWatchlist: () -> Unit = {}
+    onWatchlist: () -> Unit = {},
+    onAbout: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     BrowseContent(state, viewModel::select, viewModel::refresh, viewModel::retry, onMovieClick,
-        modifier = modifier, onSearch = onSearch, onWatchlist = onWatchlist)
+        modifier = modifier, onSearch = onSearch, onWatchlist = onWatchlist, onAbout = onAbout)
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -80,7 +82,8 @@ fun BrowseContent(
     onMovieClick: (Movie) -> Unit,
     modifier: Modifier = Modifier,
     onSearch: () -> Unit = {},
-    onWatchlist: () -> Unit = {}
+    onWatchlist: () -> Unit = {},
+    onAbout: () -> Unit = {}
 ) {
     val scrollStates = rememberSaveableStateHolder()
     Scaffold(
@@ -94,6 +97,7 @@ fun BrowseContent(
                     IconButton(onClick = onRefresh, enabled = !state.refreshing && !state.loading) {
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh movies")
                     }
+                    IconButton(onClick = onAbout) { Icon(Icons.Default.Info, contentDescription = "About") }
                 }
             )
         }

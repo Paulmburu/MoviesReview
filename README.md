@@ -48,7 +48,7 @@ The repository includes Android Google Services configuration for its existing F
 - **Browse:** Popular and Upcoming lists are read from Room. A refresh replaces the relevant cached list; if it fails, the saved list stays visible with a Retry action.
 - **Search:** TMDB title search and discovery support genre, release year, and rating filters. Search needs a connection. Genre and rating filters narrow each loaded title-search page, so a page can have fewer visible results than TMDB reports.
 - **Watchlist:** Want to watch and Watched are stored on the device. Saving, moving, opening, and removing entries work offline.
-- **Background refresh:** WorkManager schedules a daily refresh when the device has a connection and the battery is not low. Android chooses the actual run time.
+- **Background refresh:** WorkManager schedules a daily refresh of both lists and saved films when the device has a connection and the battery is not low. Android chooses the actual run time.
 - **Adaptive UI:** Compose shows a single route on phones and a Browse/Detail split at wide widths. Selection survives resizing between those layouts.
 
 ```mermaid

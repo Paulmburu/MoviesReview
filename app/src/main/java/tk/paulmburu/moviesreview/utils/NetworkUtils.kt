@@ -1,6 +1,7 @@
 package tk.paulmburu.moviesreview.utils
 
 import kotlinx.coroutines.CancellationException
+import timber.log.Timber
 
 suspend fun <T> executeNonBlocking(execute: suspend () -> ResultState<T>): ResultState<T> =
     try {
@@ -8,6 +9,7 @@ suspend fun <T> executeNonBlocking(execute: suspend () -> ResultState<T>): Resul
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        android.util.Log.e("MoviesReviewProbe", "${e.javaClass.name}: ${e.cause?.javaClass?.name}")
+        // Class names only: messages can carry the request URL, which holds the API key.
+        Timber.e("${e.javaClass.name}: ${e.cause?.javaClass?.name}")
         Error(e)
     }

@@ -143,7 +143,9 @@ class MoviesRepositoryTest {
 
         override suspend fun searchMovies(query: String, year: Int?, page: Int, apiKey: String) = searchResults
 
-        override suspend fun discoverMovies(genre: Int?, year: Int?, rating: Int?, page: Int, apiKey: String) = container(popularTitle)
+        override suspend fun discoverMovies(genre: Int?, year: Int?, rating: Int?, minVotes: Int?, page: Int, apiKey: String) = container(popularTitle)
+
+        override suspend fun getMovie(id: Int, apiKey: String) = container(popularTitle).results.single()
 
         override suspend fun getGenres(apiKey: String) = tk.paulmburu.moviesreview.network.GenreResponse(emptyList())
 

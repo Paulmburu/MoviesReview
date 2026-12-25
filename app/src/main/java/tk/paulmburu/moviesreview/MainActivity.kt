@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import dagger.hilt.android.AndroidEntryPoint
 import tk.paulmburu.moviesreview.domain.Movie
 import tk.paulmburu.moviesreview.database.watchlistKey
+import tk.paulmburu.moviesreview.ui.about.AboutScreen
 import tk.paulmburu.moviesreview.ui.details.DetailScreen
 import tk.paulmburu.moviesreview.ui.overview.BrowseScreen
 import tk.paulmburu.moviesreview.ui.overview.OverviewViewModel
@@ -68,7 +69,7 @@ class MainActivity : AppCompatActivity() {
                         if (LocalConfiguration.current.screenWidthDp >= 840) {
                             Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                                 BrowseScreen(browseViewModel, { selected = it }, Modifier.weight(1f),
-                                    { nav.navigate("search") }, { nav.navigate("watchlist") })
+                                    { nav.navigate("search") }, { nav.navigate("watchlist") }, { nav.navigate("about") })
                                 if (selected == null) {
                                     Box(Modifier.weight(1f).fillMaxSize().background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
                                         Text("Select a movie to see its details", color = MaterialTheme.colorScheme.onSurface)
@@ -80,13 +81,14 @@ class MainActivity : AppCompatActivity() {
                         } else if (selected != null) {
                             MovieDetails(selected!!, { selected = null }, watchlist, watchlistViewModel)
                         } else {
-                            BrowseScreen(browseViewModel, { selected = it }, onSearch = { nav.navigate("search") }, onWatchlist = { nav.navigate("watchlist") })
+                            BrowseScreen(browseViewModel, { selected = it }, onSearch = { nav.navigate("search") }, onWatchlist = { nav.navigate("watchlist") }, onAbout = { nav.navigate("about") })
                         }
                     }
                     composable("search") { SearchScreen(searchViewModel, searchState, { nav.navigateUp() }, openMovie) }
                     composable("watchlist") {
                         WatchlistScreen(watchlist, { nav.navigateUp() }, openMovie, watchlistViewModel::remove)
                     }
+                    composable("about") { AboutScreen { nav.navigateUp() } }
                     composable("detail") {
                         val movie = nav.previousBackStackEntry?.savedStateHandle?.get<Movie>("movie")
                         if (movie != null) MovieDetails(movie, { nav.navigateUp() }, watchlist, watchlistViewModel)

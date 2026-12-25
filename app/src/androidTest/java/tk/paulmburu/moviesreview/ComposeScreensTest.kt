@@ -18,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import tk.paulmburu.moviesreview.domain.Movie
+import tk.paulmburu.moviesreview.ui.about.AboutScreen
 import tk.paulmburu.moviesreview.ui.details.DetailScreen
 import tk.paulmburu.moviesreview.ui.overview.BrowseContent
 import tk.paulmburu.moviesreview.ui.overview.BrowseState
@@ -113,18 +114,21 @@ class ComposeScreensTest {
         var searched = false
         var openedWatchlist = false
         var refreshed = false
+        var openedAbout = false
         compose.setContent {
             MoviesTheme {
                 BrowseContent(BrowseState(loading = false), {}, { refreshed = true }, {}, {},
-                    onSearch = { searched = true }, onWatchlist = { openedWatchlist = true })
+                    onSearch = { searched = true }, onWatchlist = { openedWatchlist = true }, onAbout = { openedAbout = true })
             }
         }
         compose.onNodeWithContentDescription("Search movies").performClick()
         compose.onNodeWithContentDescription("My watchlist").performClick()
         compose.onNodeWithContentDescription("Refresh movies").performClick()
+        compose.onNodeWithContentDescription("About").performClick()
         assertEquals(true, searched)
         assertEquals(true, openedWatchlist)
         assertEquals(true, refreshed)
+        assertEquals(true, openedAbout)
     }
 
     @Test fun detailCanSave() {
@@ -145,5 +149,11 @@ class ComposeScreensTest {
             }
         }
         compose.onNodeWithText("A Movie").assertIsDisplayed()
+    }
+
+    @Test fun aboutShowsTmdbNotice() {
+        compose.setContent { MoviesTheme { AboutScreen(onBack = {}) } }
+        compose.onNodeWithContentDescription("TMDB").assertIsDisplayed()
+        compose.onNodeWithText("not endorsed, certified, or otherwise approved by TMDB", substring = true).assertIsDisplayed()
     }
 }
