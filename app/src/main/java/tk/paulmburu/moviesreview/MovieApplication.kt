@@ -6,13 +6,20 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import android.app.Application
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.request.crossfade
 import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
 import tk.paulmburu.moviesreview.work.RefreshDataWorker
 import java.util.concurrent.TimeUnit
 
 @HiltAndroidApp
-class MovieApplication : Application() {
+class MovieApplication : Application(), SingletonImageLoader.Factory {
+
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context).crossfade(true).build()
 
     override fun onCreate() {
         super.onCreate()

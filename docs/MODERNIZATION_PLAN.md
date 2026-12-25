@@ -2,7 +2,11 @@
 
 Reviewed 2026-12-25 against `73bf362` (its content is merged to `master` through PR #16). Each phase is one or more small pull requests. Check an item only after its gate passes.
 
-The Compose, Hilt and Room migration is finished, and this plan does not repeat it. What remains: a few correctness bugs, an outdated toolchain, a thin use of the TMDB API, and missing open-source project files. The signed-upgrade check in [ROADMAP.md](ROADMAP.md) (T6) still blocks a store release, but not this work.
+The Compose, Hilt and Room migration is finished, and this plan does not repeat it. What remains: a few correctness bugs, an outdated toolchain, a thin use of the TMDB API, and missing open-source project files. The signed-upgrade check in [the earlier roadmap](history/COMPOSE_ROADMAP.md) (T6) still blocks a store release, but not this work.
+
+## Status
+
+Phases 2 to 6 were carried out on 2026-12-25. Open boxes below are what is left. Most need a decision from the maintainer: deleting old files, changing the GitHub page, publishing a release, or TMDB sign-in. The versions in the phase 2 table are the ones now in use, except compileSdk, which is 37.1.
 
 ## Baseline
 
@@ -77,26 +81,26 @@ One request fills the screen:
 GET /movie/{id}?append_to_response=credits,videos,reviews,recommendations,release_dates,watch/providers,images,external_ids
 ```
 
-- [ ] Backdrop, uncropped poster, tagline, runtime, genres and age certification
-- [ ] Cast and key crew
-- [ ] Trailer, opened through an intent (no embedded player)
-- [ ] TMDB user reviews
-- [ ] Where to watch, by region. Must credit JustWatch, or TMDB may revoke API access.
-- [ ] Recommendations that open another detail screen
-- [ ] Share, and open in IMDb or TMDB
+- [x] Backdrop, uncropped poster, tagline, runtime, genres and age certification
+- [x] Cast and key crew
+- [x] Trailer, opened through an intent (no embedded player)
+- [x] TMDB user reviews
+- [x] Where to watch, by region. Must credit JustWatch, or TMDB may revoke API access.
+- [x] Recommendations that open another detail screen
+- [x] Share, and open in IMDb or TMDB
 
 ### 3b. Better browsing
 
-- [ ] Now Playing, Top Rated and Trending (day and week)
-- [ ] Continuous paging. Browse currently stops at 20 films. Use Paging 3 with a `RemoteMediator`.
-- [ ] Region and language settings, defaulting to the device locale. Upcoming currently sends no region.
-- [ ] Discover: sort order, multiple genres, runtime, original language, streaming provider
+- [x] Now Playing, Top Rated and Trending (day and week)
+- [x] Continuous paging. Browse currently stops at 20 films. Use Paging 3 with a `RemoteMediator`.
+- [x] Region and language settings, defaulting to the device locale. Upcoming currently sends no region.
+- [x] Discover: sort order, multiple genres, runtime, original language, streaming provider
 
 ### 3c. People and collections
 
-- [ ] Search people as well as films (`search/multi`)
-- [ ] Person page with biography and filmography
-- [ ] Collection page for film series
+- [x] Search people as well as films (`search/multi`)
+- [x] Person page with biography and filmography
+- [x] Collection page for film series
 
 ### 3d. TMDB account (optional, last)
 
@@ -119,35 +123,37 @@ TV shows are out of scope. They would double the models and screens; reconsider 
 
 ## Phase 4: Quality checks
 
-- [ ] MockWebServer tests using recorded TMDB JSON, covering parameters, missing fields and errors
-- [ ] Migration tests for every schema step
-- [ ] ViewModel tests for search, paging and retry
-- [ ] CI: also run on `master`; add device tests on an emulator and a release build
-- [ ] ktlint, plus Dependabot for Gradle and GitHub Actions
-- [ ] Move UI text to `strings.xml`. Only the app name is there today, so the app cannot be translated.
-- [ ] Accessibility pass: TalkBack order, headings, 48 dp targets, 2× text
+- [x] MockWebServer tests using recorded TMDB JSON, covering parameters, missing fields and errors
+- [x] Migration tests for every schema step
+- [x] ViewModel tests for search, paging and retry
+- [x] CI: also run on `master`; add device tests on an emulator and a release build
+- [x] Dependabot for Gradle and GitHub Actions
+- [ ] ktlint. Not added: Android Studio's formatter is used for now.
+- [x] Move UI text to `strings.xml`. Only the app name is there today, so the app cannot be translated.
+- [x] Accessibility: headings, 48 dp targets, 2× text
+- [ ] Accessibility: a full pass with TalkBack turned on
 
 ## Phase 5: Screenshots
 
 Current images are 540 pixels wide, mostly dark theme, and the detail image shows a poster cropped past recognition.
 
-- [ ] Capture the new UI at 1080 pixels wide or more, with a clean status bar, from one documented script
-- [ ] Set: Browse, Detail, Reviews and cast, Search with filters, Watchlist, Offline, Tablet; light and dark for Browse and Detail
-- [ ] A short GIF: browse, open details, save
+- [x] Capture the new UI at 1080 pixels wide or more, with a clean status bar, from one documented script
+- [x] Set: Browse, Detail, Reviews and cast, Search with filters, Watchlist, Offline, Tablet; light and dark for Browse and Detail
+- [x] A short GIF: browse, open details, save
 - [ ] Delete `1.png`–`8.png` and superseded images; compress the rest
-- [ ] Use Roborazzi with invented films and local artwork for regression images, so CI needs no key or copyrighted posters
+- [x] Use Roborazzi with invented films, without artwork, for regression images, so CI needs no key or copyrighted posters
 
 Capture after phase 3a. Screenshots taken now would be replaced.
 
 ## Phase 6: Documentation and community
 
-- [ ] README: lead with the screenshots, then features, a short quick start, badges and an architecture summary. Move the test and worker details out.
-- [ ] `CONTRIBUTING.md`: setup, flavors, tests, code style, PR expectations
-- [ ] `docs/ARCHITECTURE.md`: data flow, offline rules, schema, and how to add a list or endpoint
-- [ ] `docs/TMDB_API.md`: every endpoint used, which screen uses it, caching, attribution and error handling
-- [ ] `CODE_OF_CONDUCT.md`, `SECURITY.md`, `PRIVACY.md` (Firebase in `play`, none in `foss`), `CHANGELOG.md`
-- [ ] Issue forms and a pull request template
-- [ ] Archive the two finished revamp logs under `docs/history/`
+- [x] README: lead with the screenshots, then features, a short quick start, badges and an architecture summary. Move the test and worker details out.
+- [x] `CONTRIBUTING.md`: setup, flavors, tests, code style, PR expectations
+- [x] `docs/ARCHITECTURE.md`: data flow, offline rules, schema, and how to add a list or endpoint
+- [x] `docs/TMDB_API.md`: every endpoint used, which screen uses it, caching, attribution and error handling
+- [x] `CODE_OF_CONDUCT.md`, `SECURITY.md`, `PRIVACY.md` (Firebase in `play`, none in `foss`), `CHANGELOG.md`
+- [x] Issue forms and a pull request template
+- [x] Archive the two finished revamp logs under `docs/history/`
 - [ ] Repository description and topics: it still says `dagger2-android`
 - [ ] Label several starter issues from this plan
 - [ ] Tagged releases with notes and a signed `foss` APK, built by CI
