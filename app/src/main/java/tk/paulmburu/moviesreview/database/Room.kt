@@ -50,6 +50,13 @@ interface MovieDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(movie: WatchlistMovie)
 
+    // Updates in place so a refresh cannot undo a removal or status change made meanwhile.
+    @Query("UPDATE WatchlistMovie SET title = :title, overview = :overview, release_date = :releaseDate, vote_average = :voteAverage, poster_path = :posterPath, original_language = :language WHERE movieKey = :key")
+    suspend fun updateSaved(
+        key: String, title: String, overview: String, releaseDate: String,
+        voteAverage: String, posterPath: String?, language: String
+    )
+
     @Query("DELETE FROM WatchlistMovie WHERE movieKey = :key")
     suspend fun remove(key: String)
 

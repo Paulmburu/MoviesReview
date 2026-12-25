@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Movies Review</string>
+    <string name="tmdb_notice">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</string>
 </resources>

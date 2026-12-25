@@ -8,6 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import tk.paulmburu.moviesreview.database.watchlistKey
 import tk.paulmburu.moviesreview.domain.Movie
 import tk.paulmburu.moviesreview.network.MovieGenre
 import tk.paulmburu.moviesreview.repository.MoviesRepository
@@ -47,7 +48,7 @@ class SearchViewModel @Inject constructor(private val repository: MoviesReposito
     fun year(value: String) = update { it.copy(year = value.filter(Char::isDigit).take(4)) }
     fun rating(value: Int?) = update { it.copy(rating = value) }
     fun clear() = update { it.copy(genre = null, year = "", rating = null) }
-    fun retry() = search()
+    fun retry() = if (_state.value.page > 0) loadMore() else search()
 
     private fun update(change: (SearchState) -> SearchState) {
         _state.value = change(_state.value)
@@ -78,7 +79,8 @@ class SearchViewModel @Inject constructor(private val repository: MoviesReposito
         _state.value = current.copy(loading = true, error = null)
         when (val result = repository.search(current.query.trim(), current.genre?.id, current.year.toIntOrNull(), current.rating, page)) {
             is Success -> _state.value = _state.value.copy(
-                movies = if (page == 1) result.data.movies else current.movies + result.data.movies,
+                // TMDB repeats films across pages, and duplicate list keys crash the screen.
+                movies = (current.movies + result.data.movies).distinctBy { it.watchlistKey() },
                 page = page,
                 totalPages = result.data.totalPages,
                 loading = false

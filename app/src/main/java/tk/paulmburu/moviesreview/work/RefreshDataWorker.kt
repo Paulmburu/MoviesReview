@@ -23,6 +23,7 @@ class RefreshDataWorker(appContext: Context, params: WorkerParameters) :
         val repository = EntryPointAccessors.fromApplication(applicationContext, RefreshDependencies::class.java).repository()
         val popular = repository.getAvailablePopularMovies(refresh = true)
         val upcoming = repository.getAvailableUpcomingMovies(refresh = true)
-        return if (popular is Error || upcoming is Error) Result.retry() else Result.success()
+        val watchlist = repository.refreshWatchlist()
+        return if (popular is Error || upcoming is Error || watchlist is Error) Result.retry() else Result.success()
     }
 }
