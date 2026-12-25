@@ -36,7 +36,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +49,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -114,6 +119,7 @@ fun BrowseContent(
     val refreshing = (films.loadState.mediator?.refresh ?: refresh) is LoadState.Loading
     val reload = { films.refresh(); onRefreshTrending() }
     val pullState = rememberPullToRefreshState()
+    val pulled by remember { derivedStateOf { pullState.distanceFraction > 0f } }
 
     PullToRefreshBox(
         // The first load shows skeletons instead.
@@ -121,7 +127,8 @@ fun BrowseContent(
         onRefresh = reload,
         state = pullState,
         indicator = {
-            PullToRefreshDefaults.LoadingIndicator(
+            // At rest it is invisible, but the top padding keeps it on screen, where a screen reader would still find it.
+            if (pulled || refreshing && films.itemCount > 0) PullToRefreshDefaults.LoadingIndicator(
                 pullState, refreshing && films.itemCount > 0,
                 Modifier.align(Alignment.TopCenter).padding(top = contentPadding.calculateTopPadding()),
             )
@@ -250,11 +257,14 @@ private fun Trending(
         ) { index ->
             val movie = movies.getOrNull(index) ?: return@HorizontalMultiBrowseCarousel
             val key = "trending-${movie.id}"
-            Box(Modifier.maskClip(shape).clickable(onClickLabel = movie.title) { onOpen(movie, key) }) {
+            Box(
+                // Names the card itself, because a side card hides its title.
+                Modifier.maskClip(shape).clickable { onOpen(movie, key) }.semantics { contentDescription = movie.title },
+            ) {
                 PosterImage(movie.posterPath, Modifier.fillMaxSize().sharedPoster(key, shape))
                 Text(
                     movie.title,
-                    Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                    Modifier.align(Alignment.BottomStart).fillMaxWidth().clearAndSetSemantics {}
                         // The title fades as its card shrinks to the side.
                         .graphicsLayer {
                             val range = carouselItemDrawInfo.maxSize - carouselItemDrawInfo.minSize

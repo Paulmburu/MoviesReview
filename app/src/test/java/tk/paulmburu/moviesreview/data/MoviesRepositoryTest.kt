@@ -125,7 +125,7 @@ class MoviesRepositoryTest {
         assertEquals("https://www.youtube.com/watch?v=official", film.trailerUrl)
         assertEquals(setOf(Offer.STREAM, Offer.RENT), film.providers.single().offers)
         assertEquals("", film.tagline) // null in the response
-        assertEquals("A great film_name", film.reviews.single().content)
+        assertEquals("A great film_name & more <3\n\nTwo", film.reviews.single().content)
         assertEquals("https://www.imdb.com/title/tt7/", film.imdbUrl)
 
         settings.setRegion("FR") // Not in the response: the US rating stands in, with no providers.
@@ -196,7 +196,7 @@ class MoviesRepositoryTest {
         const val DETAIL = """{"id":7,"title":"Lighthouse","tagline":null,"runtime":100,
             "credits":{"cast":[],"crew":[{"id":1,"name":"Ada Pike","job":"Writer"},{"id":1,"name":"Ada Pike","job":"Director"},{"id":2,"name":"Sam Lo","job":"Gaffer"}]},
             "videos":{"results":[{"key":"teaser","site":"YouTube","type":"Teaser","official":true},{"key":"fan","site":"YouTube","type":"Trailer"},{"key":"official","site":"YouTube","type":"Trailer","official":true}]},
-            "reviews":{"results":[{"id":"r","author":"Kit","content":"A **great** film_name "}]},
+            "reviews":{"results":[{"id":"r","author":"Kit","content":"A **great** <em>film_name</em> &amp; more <3\n\nTwo"}]},
             "release_dates":{"results":[{"iso_3166_1":"US","release_dates":[{"certification":""},{"certification":"PG-13"}]},{"iso_3166_1":"GB","release_dates":[{"certification":"12A"}]}]},
             "watch/providers":{"results":{"GB":{"link":"https://example.org","flatrate":[{"provider_id":8,"provider_name":"Stream"}],"rent":[{"provider_id":8,"provider_name":"Stream"}]}}},
             "external_ids":{"imdb_id":"tt7"}}"""
