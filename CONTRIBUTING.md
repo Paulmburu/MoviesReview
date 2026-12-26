@@ -59,4 +59,6 @@ The README pictures come from a real device. `python3 screenshots/capture.py` ta
 - Attach before and after screenshots for UI changes, in light and dark.
 - Never commit an API key, a signing key, `.env` or personal data.
 
+Maintainers: see [RELEASING.md](docs/RELEASING.md) for how to publish a version.
+
 Contributions are accepted under the project's [Apache 2.0 licence](LICENSE).
