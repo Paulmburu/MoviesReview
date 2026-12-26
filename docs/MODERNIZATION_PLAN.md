@@ -155,9 +155,9 @@ Capture after phase 3a. Screenshots taken now would be replaced.
 - [x] `CODE_OF_CONDUCT.md`, `SECURITY.md`, `PRIVACY.md` (Firebase in `play`, none in `foss`), `CHANGELOG.md`
 - [x] Issue forms and a pull request template
 - [x] Archive the two finished revamp logs under `docs/history/`
-- [ ] Repository description and topics: it still says `dagger2-android`
-- [ ] Label several starter issues from this plan
-- [ ] Tagged releases with notes and a signed `foss` APK, built by CI
+- [x] Repository description and topics
+- [x] Label several starter issues from this plan
+- [ ] Tagged releases with notes and a signed `foss` APK, built by CI. The workflow is ready ([RELEASING.md](RELEASING.md)); it needs its secrets and a first tag.
 
 **Gate:** someone new can go from clone to a running app using only the README.
 
