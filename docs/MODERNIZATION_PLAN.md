@@ -34,7 +34,7 @@ Phases 2 to 6 were carried out on 2026-12-25. Open boxes below are what is left.
 Repository cleanup:
 
 - [x] Remove the committed 2020 APK and app bundle. The upgrade check in T6 can use the APK from Git history.
-- [ ] Remove `licenses/` and machine-specific `.idea/` files.
+- [x] Remove `licenses/` and machine-specific `.idea/` files. The shared code style in `.idea/codeStyles/` stays.
 - [x] Remove Fastlane and the Gemfiles. The `beta` lane targets the discontinued Crashlytics Beta, `Appfile` has a personal path, and two Dependabot PRs (#12, #14) exist only because of them. Keep `fastlane/metadata/` if F-Droid is a goal.
 - [ ] Send the TMDB credential from one OkHttp interceptor as a Bearer read token instead of repeating it in URLs.
 
@@ -141,7 +141,7 @@ Current images are 540 pixels wide, mostly dark theme, and the detail image show
 - [x] Capture the new UI at 1080 pixels wide or more, with a clean status bar, from one documented script
 - [x] Set: Browse, Detail, Reviews and cast, Search with filters, Watchlist, Offline, Tablet; light and dark for Browse and Detail
 - [x] A short GIF: browse, open details, save
-- [ ] Delete `1.png`–`8.png` and superseded images; compress the rest
+- [x] Delete `1.png`–`8.png` and superseded images; compress the rest
 - [x] Use Roborazzi with invented films, without artwork, for regression images, so CI needs no key or copyrighted posters
 
 Capture after phase 3a. Screenshots taken now would be replaced.

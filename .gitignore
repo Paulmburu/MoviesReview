@@ -3,12 +3,8 @@
 .kotlin
 /.env
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+/.idea/*
+!/.idea/codeStyles/
 .DS_Store
 /build
 /captures
